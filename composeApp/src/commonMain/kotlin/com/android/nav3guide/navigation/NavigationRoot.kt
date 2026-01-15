@@ -10,8 +10,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.android.nav3guide.auth.AuthNavigation
 import com.android.nav3guide.screens.TodoDetailScreen
 import com.android.nav3guide.screens.TodoListScreen
+import com.android.nav3guide.screens.TodoNavigation
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -21,39 +23,36 @@ import kotlinx.serialization.modules.polymorphic
 fun NavigationRoot(
     modifier: Modifier= Modifier
 ){
-    val backStack = rememberNavBackStack(
+    val rootBackStack = rememberNavBackStack(
         configuration = SavedStateConfiguration {
             serializersModule = SerializersModule {
                 polymorphic(NavKey::class) {
-                    subclass(Route.TodoList::class, Route.TodoList.serializer())
-                    subclass(Route.TodoDetail::class, Route.TodoDetail.serializer())
+                    subclass(Route.Auth::class, Route.Auth.serializer())
+                    subclass(Route.Todo::class, Route.Todo.serializer())
                 }
             }
         },
-        Route.TodoList
+        Route.Auth
     )
     NavDisplay(
         modifier = modifier,
-        backStack=backStack,
+        backStack=rootBackStack,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator ()
         ),
         entryProvider = entryProvider {
-            entry <Route.TodoList>{
-                TodoListScreen(
-                    onTodoClick = {
-                        backStack.add(Route.TodoDetail(it))
-                    }
-                )
+            entry<Route.Auth> {
+                AuthNavigation(onLogin = {
+                    //to remove all authentification related screens from backstack disabling navigate back or swipe
+                    rootBackStack.remove(Route.Auth)
+                    rootBackStack.add(Route.Todo)
+                })
             }
-            entry <Route.TodoDetail>{
-                TodoDetailScreen(
-                    todo = it.todo
-                )
+            entry<Route.Todo> {
+                TodoNavigation()
+
             }
-
-
         }
 
         //second way
