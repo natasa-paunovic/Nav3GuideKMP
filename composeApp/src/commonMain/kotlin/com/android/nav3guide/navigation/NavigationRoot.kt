@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.android.nav3guide.scenes.ListDetailScene
+import com.android.nav3guide.scenes.rememberListDetailSceneStrategy
 import com.android.nav3guide.screens.TodoDetailScreen
 import com.android.nav3guide.screens.TodoListScreen
 
@@ -25,6 +27,8 @@ fun NavigationRoot(
     )
 
     val navigator = remember { Navigator(navigationState) }
+
+
 
     Scaffold(
         modifier = modifier,
@@ -42,22 +46,29 @@ fun NavigationRoot(
             modifier = Modifier.fillMaxSize()
                 .padding(innerPadding),
             onBack = navigator::goBack,
+            sceneStrategy = rememberListDetailSceneStrategy(),
             entries = navigationState.toEntries(
                 entryProvider {
-                    entry<Route.TodoList> {
+                    entry<Route.TodoList>(
+                        metadata = ListDetailScene.listPane()
+                    ) {
                         TodoListScreen(
                             onTodoClick = {
                                 navigator.navigate(Route.TodoDetail(it))
                             }
                         )
                     }
-                    entry<Route.TodoDetail> {
+                    entry<Route.TodoDetail>(
+                        metadata = ListDetailScene.detailPane()
+                    ) {
                         TodoDetailScreen(
                             todo = it.todo
                         )
                     }
 
-                    entry<Route.TodoFavourites> {
+                    entry<Route.TodoFavourites>(
+                        metadata = ListDetailScene.listPane()
+                    ) {
                         TodoListScreen(
                             onTodoClick = {
                                 navigator.navigate(Route.TodoDetail(it))
