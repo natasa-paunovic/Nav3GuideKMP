@@ -3,6 +3,7 @@ package com.android.nav3guide.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +14,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.android.nav3guide.scenes.ListDetailScene
 import com.android.nav3guide.scenes.rememberListDetailSceneStrategy
+import com.android.nav3guide.screens.ChangeSettingScreen
+import com.android.nav3guide.screens.SettingScreen
 import com.android.nav3guide.screens.TodoDetailScreen
 import com.android.nav3guide.screens.TodoListScreen
 
@@ -29,7 +32,7 @@ fun NavigationRoot(
     val navigator = remember { Navigator(navigationState) }
 
 
-
+  val resultStore = rememberResultStore()
     Scaffold(
         modifier = modifier,
         bottomBar = {
@@ -77,12 +80,20 @@ fun NavigationRoot(
                     }
 
                     entry<Route.Settings> {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("Settings")
-                        }
+                        SettingScreen(
+                            resultStore = resultStore,
+                            onChangeSettingClick = {
+                                navigator.navigate(Route.ChangeSetting)
+                            }
+                        )
+
+                    }
+
+                    entry<Route.ChangeSetting> {
+                        ChangeSettingScreen(
+                            resultStore= resultStore,
+                            onSave = { navigator.goBack() }
+                        )
 
                     }
 

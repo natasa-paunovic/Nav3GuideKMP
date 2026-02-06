@@ -18,4 +18,7 @@ sealed interface Route: NavKey {
 
     @Serializable
     data object TodoFavourites: Route
+
+    @Serializable
+    data object ChangeSetting: Route
 }
